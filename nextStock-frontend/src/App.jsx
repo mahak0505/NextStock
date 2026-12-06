@@ -1,8 +1,12 @@
-import { Routes, Route } from "react-router-dom";
+import Register from "./pages/Register.jsx";
+import { Routes, Route, Navigate, Outlet } from "react-router-dom";
 import "./App.css";
- import Sidebar from "./components/SidebarNew.jsx";
+
+import Sidebar from "./components/SidebarNew.jsx";
 import Navbar from "./components/NavbarNew.jsx";
 import Footer from "./components/Footer.jsx";
+
+import Login from "./pages/Login.jsx";
 
 import Categories from "./pages/Categories.jsx";
 import PurchaseOrderItems from "./pages/PurchaseorderItemsNew.jsx";
@@ -16,33 +20,63 @@ import Purchases from "./pages/PurchasesNew.jsx";
 import Sales from "./pages/Sales.jsx";
 import Notifications from "./pages/Notifications.jsx";
 import Analytics from "./pages/Analytics.jsx";
-export default function App() {
+
+// Protect routes from unauthenticated users
+function ProtectedRoute() {
+  const token = localStorage.getItem("token");
+
+  return token ? <Outlet /> : <Navigate to="/login" replace />;
+}
+
+// Main application layout
+function MainLayout() {
   return (
     <div className="app">
       <div className="app-sidebar">
         <Sidebar />
       </div>
+
       <div className="app-main">
         <div className="app-navbar">
           <Navbar />
         </div>
+
         <div className="app-content">
-          <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/analytics" element={<Analytics />} />
-            <Route path="/products" element={<Products />} />
-            <Route path="/inventory" element={<Inventory />} />
-            <Route path="/suppliers" element={<Suppliers />} />
-            <Route path="/purchases" element={<Purchases />} />
-            <Route path="/sales" element={<Sales />} />
-            <Route path="/notifications" element={<Notifications />} />
-            <Route path="/categories" element={<Categories />} />
-            <Route path="/purchase-order-items" element={<PurchaseOrderItems />} />
-            <Route path="/sale-items" element={<SaleItems />} />
-          </Routes>
+          <Outlet />
           <Footer />
         </div>
       </div>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <Routes>
+      {/* Public route */}
+      <Route path="/login" element={<Login />} />
+       <Route path="/register" element={<Register />} />
+
+      {/* Protected routes */}
+      <Route element={<ProtectedRoute />}>
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/analytics" element={<Analytics />} />
+          <Route path="/products" element={<Products />} />
+          <Route path="/inventory" element={<Inventory />} />
+          <Route path="/suppliers" element={<Suppliers />} />
+          <Route path="/purchases" element={<Purchases />} />
+          <Route path="/sales" element={<Sales />} />
+          <Route path="/notifications" element={<Notifications />} />
+          <Route path="/categories" element={<Categories />} />
+          <Route path="/purchase-order-items" element={<PurchaseOrderItems />} />
+          <Route path="/sale-items" element={<SaleItems />} />
+         
+        </Route>
+      </Route>
+
+      {/* Unknown routes */}
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }

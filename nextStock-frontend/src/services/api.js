@@ -1,6 +1,6 @@
 import axios from "axios";
 
-// Adjust this if your Spring Boot app runs on a different host/port
+
 const BASE_URL = "http://localhost:8080/api";
 
 const api = axios.create({
@@ -9,8 +9,20 @@ const api = axios.create({
     "Content-Type": "application/json",
   },
 });
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem("token");
 
-// Generic CRUD factory — every module follows the same POST / GET / PUT{id} shape
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+ 
 function crud(resource) {
   return {
     getAll: () => api.get(`/${resource}`).then((res) => res.data),

@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+
+import { useEffect, useMemo, useState } from "react";
 import {
   purchaseOrderItemApi,
   purchaseOrderApi,
@@ -25,6 +26,11 @@ export default function PurchaseOrderItems() {
   const [editingId, setEditingId] = useState(null);
   const [saving, setSaving] = useState(false);
 
+  const [search, setSearch] = useState("");
+  const [orderFilter, setOrderFilter] = useState("");
+  const [productFilter, setProductFilter] = useState("");
+  const [sortBy, setSortBy] = useState("newest");
+
   useEffect(() => {
     loadAll();
   }, []);
@@ -47,6 +53,72 @@ export default function PurchaseOrderItems() {
     } finally {
       setLoading(false);
     }
+  }
+
+  const filteredItems = useMemo(() => {
+    let result = [...items];
+
+    if (search.trim()) {
+      const term = search.toLowerCase();
+      result = result.filter((item) =>
+        String(item.purchaseOrder?.purchase_order_id ?? "").includes(term) ||
+        (item.product?.product_name ?? "").toLowerCase().includes(term)
+      );
+    }
+
+    if (orderFilter) {
+      result = result.filter(
+        (item) =>
+          String(item.purchaseOrder?.purchase_order_id) === orderFilter
+      );
+    }
+
+    if (productFilter) {
+      result = result.filter(
+        (item) => String(item.product?.product_id) === productFilter
+      );
+    }
+
+    result.sort((a, b) => {
+      const totalA = (a.quantity || 0) * (a.cost_price || 0);
+      const totalB = (b.quantity || 0) * (b.cost_price || 0);
+
+      switch (sortBy) {
+        case "quantity-high":
+          return b.quantity - a.quantity;
+        case "quantity-low":
+          return a.quantity - b.quantity;
+        case "price-high":
+          return totalB - totalA;
+        case "price-low":
+          return totalA - totalB;
+        case "cost-high":
+          return b.cost_price - a.cost_price;
+        case "cost-low":
+          return a.cost_price - b.cost_price;
+        default:
+          return b.purchase_order_item_id - a.purchase_order_item_id;
+      }
+    });
+
+    return result;
+  }, [items, search, orderFilter, productFilter, sortBy]);
+
+  const totalQuantity = filteredItems.reduce(
+    (sum, item) => sum + (Number(item.quantity) || 0), 0
+  );
+
+  const totalValue = filteredItems.reduce(
+    (sum, item) =>
+      sum + (Number(item.quantity) || 0) * (Number(item.cost_price) || 0),
+    0
+  );
+
+  function clearFilters() {
+    setSearch("");
+    setOrderFilter("");
+    setProductFilter("");
+    setSortBy("newest");
   }
 
   function openAddForm() {
@@ -78,9 +150,11 @@ export default function PurchaseOrderItems() {
 
     const payload = {
       purchaseOrder: form.purchaseOrder
-        ? { purchase_order_id: form.purchaseOrder }
+        ? { purchase_order_id: Number(form.purchaseOrder) }
         : null,
-      product: form.product ? { product_id: form.product } : null,
+      product: form.product
+        ? { product_id: Number(form.product) }
+        : null,
       quantity: parseInt(form.quantity, 10) || 0,
       cost_price: parseFloat(form.cost_price) || 0,
     };
@@ -105,10 +179,8 @@ export default function PurchaseOrderItems() {
     <div className="admin-page">
       <div className="page-header">
         <div>
-          <p className="eyebrow">Line items &middot; {items.length} entries</p>
-          <h1>
-            Order <em>Items</em>
-          </h1>
+          <p className="eyebrow">Line items · {items.length} entries</p>
+          <h1>Order <em>Items</em></h1>
         </div>
         <button className="add-btn" onClick={openAddForm}>
           Add Item
@@ -116,6 +188,70 @@ export default function PurchaseOrderItems() {
       </div>
 
       {error && <div className="error-banner">{error}</div>}
+
+      {!loading && (
+        <div className="sales-summary">
+          <div className="sales-summary-card">
+            <span>Total Items</span>
+            <strong>{filteredItems.length}</strong>
+          </div>
+          <div className="sales-summary-card">
+            <span>Total Quantity</span>
+            <strong>{totalQuantity}</strong>
+          </div>
+          <div className="sales-summary-card">
+            <span>Total Purchase Value</span>
+            <strong>₹{totalValue.toFixed(2)}</strong>
+          </div>
+        </div>
+      )}
+
+      <div className="sales-controls">
+        <input
+          type="text"
+          placeholder="Search order ID or product..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+
+        <select
+          value={orderFilter}
+          onChange={(e) => setOrderFilter(e.target.value)}
+        >
+          <option value="">All Orders</option>
+          {orders.map((o) => (
+            <option key={o.purchase_order_id} value={o.purchase_order_id}>
+              Order #{o.purchase_order_id}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={productFilter}
+          onChange={(e) => setProductFilter(e.target.value)}
+        >
+          <option value="">All Products</option>
+          {products.map((p) => (
+            <option key={p.product_id} value={p.product_id}>
+              {p.product_name}
+            </option>
+          ))}
+        </select>
+
+        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+          <option value="newest">Newest First</option>
+          <option value="quantity-high">Quantity: High to Low</option>
+          <option value="quantity-low">Quantity: Low to High</option>
+          <option value="price-high">Line Total: High to Low</option>
+          <option value="price-low">Line Total: Low to High</option>
+          <option value="cost-high">Cost Price: High to Low</option>
+          <option value="cost-low">Cost Price: Low to High</option>
+        </select>
+
+        <button className="clear-filters-btn" onClick={clearFilters}>
+          Clear Filters
+        </button>
+      </div>
 
       {loading ? (
         <p>Loading items...</p>
@@ -132,22 +268,23 @@ export default function PurchaseOrderItems() {
             </tr>
           </thead>
           <tbody>
-            {items.length === 0 ? (
+            {filteredItems.length === 0 ? (
               <tr className="empty-row">
-                <td colSpan={6}>No order items yet.</td>
+                <td colSpan={6}>No matching order items found.</td>
               </tr>
             ) : (
-              items.map((item) => (
+              filteredItems.map((item) => (
                 <tr key={item.purchase_order_item_id}>
                   <td className="row-title">
                     #{item.purchaseOrder?.purchase_order_id ?? "—"}
                   </td>
                   <td>{item.product?.product_name ?? "—"}</td>
                   <td>{item.quantity}</td>
-                  <td>{item.cost_price}</td>
+                  <td>₹{Number(item.cost_price || 0).toFixed(2)}</td>
                   <td>
-                    {(
-                      (item.quantity || 0) * (item.cost_price || 0)
+                    ₹{(
+                      (Number(item.quantity) || 0) *
+                      (Number(item.cost_price) || 0)
                     ).toFixed(2)}
                   </td>
                   <td>
@@ -211,6 +348,7 @@ export default function PurchaseOrderItems() {
                 Quantity
                 <input
                   type="number"
+                  min="1"
                   name="quantity"
                   value={form.quantity}
                   onChange={handleChange}
@@ -222,6 +360,7 @@ export default function PurchaseOrderItems() {
                 Cost price
                 <input
                   type="number"
+                  min="0"
                   step="0.01"
                   name="cost_price"
                   value={form.cost_price}
