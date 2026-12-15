@@ -1,7 +1,7 @@
 import Register from "./pages/Register.jsx";
 import { Routes, Route, Navigate, Outlet } from "react-router-dom";
 import "./App.css";
-
+import AIAssistant from "./components/AIAssistant.jsx";
 import Sidebar from "./components/SidebarNew.jsx";
 import Navbar from "./components/NavbarNew.jsx";
 import Footer from "./components/Footer.jsx";
@@ -45,6 +45,7 @@ function MainLayout() {
           <Outlet />
           <Footer />
         </div>
+        <AIAssistant />
       </div>
     </div>
   );
@@ -60,6 +61,7 @@ export default function App() {
       {/* Protected routes */}
       <Route element={<ProtectedRoute />}>
         <Route element={<MainLayout />}>
+           
           <Route path="/" element={<Dashboard />} />
           <Route path="/analytics" element={<Analytics />} />
           <Route path="/products" element={<Products />} />

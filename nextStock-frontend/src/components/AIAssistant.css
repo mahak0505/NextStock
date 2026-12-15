@@ -1,0 +1,180 @@
+
+.ai-floating-button {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  z-index: 1000;
+  background: #5946d2;
+  color: white;
+  border: none;
+  border-radius: 30px;
+  padding: 14px 22px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.ai-chat-panel {
+  position: fixed;
+  right: 25px;
+  bottom: 90px;
+  width: 370px;
+  height: 480px;
+  z-index: 1000;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 5px 30px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ai-chat-header {
+  background: #5946d2;
+  color: white;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ai-chat-header h3 {
+  margin: 0 0 4px;
+}
+
+.ai-chat-header span {
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.ai-chat-header button {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+.ai-chat-messages {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
+  background: #f8f7fc;
+}
+
+.ai-message {
+  background: white;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 90%;
+}
+
+.ai-chat-input {
+  display: flex;
+  padding: 12px;
+  gap: 8px;
+  border-top: 1px solid #eee;
+}
+
+.ai-chat-input input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  outline: none;
+}
+
+.ai-chat-input button {
+  background: #5946d2;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 0 15px;
+}
+.user-message {
+  background: #5946d2;
+  color: white;
+  margin-left: auto;
+  margin-top: 12px;
+}
+
+.ai-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ai-message p {
+  margin: 5px 0 10px;
+  line-height: 1.5;
+}
+
+.ai-message h1,
+.ai-message h2,
+.ai-message h3 {
+  margin: 10px 0;
+}
+
+.ai-message ul,
+.ai-message ol {
+  padding-left: 20px;
+  margin: 8px 0;
+}
+
+.ai-message table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 12px;
+}
+
+.ai-message th,
+.ai-message td {
+  border: 1px solid #ddd;
+  padding: 7px;
+  text-align: left;
+}
+
+.ai-message th {
+  background: #eee;
+}
+
+.ai-message {
+  max-width: 95%;
+  overflow-x: auto;
+}
+.ai-message table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 12px;
+  display: block;
+  overflow-x: auto;
+}
+
+.ai-message th,
+.ai-message td {
+  border: 1px solid #ddd;
+  padding: 8px;
+  text-align: left;
+}
+
+.ai-message th {
+  background: #eee;
+  color: #333;
+}
+.ai-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ai-header-actions button {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 23px;
+  cursor: pointer;
+}
