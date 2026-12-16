@@ -45,8 +45,8 @@ public class AuthService {
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
 
-        // Public registration always creates STAFF accounts.
-        user.setRole(Role.STAFF);
+        // Public registration always creates CUSTOMER accounts.
+        user.setRole(Role.CUSTOMER);
 
         User savedUser = userRepository.save(user);
 
