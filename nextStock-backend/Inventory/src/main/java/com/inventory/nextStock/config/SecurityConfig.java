@@ -2,10 +2,16 @@
 package com.inventory.nextStock.config;
 
 import com.inventory.nextStock.security.JwtAuthenticationFilter;
+import com.inventory.nextStock.security.RestAccessDeniedHandler;
+import com.inventory.nextStock.security.RestAuthenticationEntryPoint;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -21,17 +27,23 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final RestAuthenticationEntryPoint restAuthenticationEntryPoint;
+    private final RestAccessDeniedHandler restAccessDeniedHandler;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+    public SecurityConfig(
+            JwtAuthenticationFilter jwtAuthenticationFilter,
+            RestAuthenticationEntryPoint restAuthenticationEntryPoint,
+            RestAccessDeniedHandler restAccessDeniedHandler) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        this.restAuthenticationEntryPoint = restAuthenticationEntryPoint;
+        this.restAccessDeniedHandler = restAccessDeniedHandler;
     }
 
     @Bean
@@ -39,6 +51,7 @@ public class SecurityConfig {
             AuthenticationConfiguration configuration) throws Exception {
         return configuration.getAuthenticationManager();
     }
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http)
             throws Exception {
@@ -52,9 +65,44 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
 
+                .exceptionHandling(exceptions -> exceptions
+                        .authenticationEntryPoint(restAuthenticationEntryPoint)
+                        .accessDeniedHandler(restAccessDeniedHandler)
+                )
+
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
-                        .anyRequest().authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/users/me")
+                                .hasAnyRole("ADMIN", "INVENTORY_MANAGER", "SUPPLIER", "CUSTOMER")
+                        .requestMatchers(HttpMethod.GET, "/api/users/operators")
+                                .hasAnyRole("ADMIN", "INVENTORY_MANAGER")
+                        .requestMatchers("/api/users/**")
+                                .hasRole("ADMIN")
+                        .requestMatchers(
+                                "/api/categories/**",
+                                "/api/products/**",
+                                "/api/inventory/**",
+                                "/api/suppliers/**",
+                                "/api/purchase-orders/**",
+                                "/api/purchase-order-items/**",
+                                "/api/sales/**",
+                                "/api/sale-items/**",
+                                "/api/stock-transactions/**",
+                                "/api/notifications/**",
+                                "/api/analytics/**",
+                                "/api/forecast/**",
+                                "/api/restock/**",
+                                "/api/ai/**"
+                        ).hasAnyRole("ADMIN", "INVENTORY_MANAGER")
+                        .requestMatchers(
+                                "/api/store/**",
+                                "/api/cart/**",
+                                "/api/customers/**",
+                                "/api/orders/**",
+                                "/api/payments/**"
+                        ).denyAll()
+                        .anyRequest().denyAll()
                 )
 
                 .httpBasic(httpBasic -> httpBasic.disable())
@@ -86,7 +134,10 @@ public class SecurityConfig {
                 List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
         );
 
-        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setAllowedHeaders(
+                List.of("Authorization", "Content-Type")
+        );
+
         configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source =
