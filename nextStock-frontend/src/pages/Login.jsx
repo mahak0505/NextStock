@@ -26,7 +26,18 @@ export default function Login() {
         role: data.role,
       }));
 
-      navigate("/");
+      if (data.role === "CUSTOMER") {
+  navigate("/customer");
+} else if (
+  data.role === "ADMIN" ||
+  data.role === "INVENTORY_MANAGER"
+) {
+  navigate("/");
+} else {
+  setError("Your role does not have frontend access yet.");
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+}
     } catch (err) {
       setError(
         err.response?.data?.message || "Invalid email or password"

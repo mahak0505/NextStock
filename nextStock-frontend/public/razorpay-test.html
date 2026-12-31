@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexStock - Razorpay Test</title>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 380px;
+            box-shadow: 0 3px 15px #0001;
+        }
+
+        input, textarea, button {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            margin: 10px 0;
+        }
+
+        textarea {
+            height: 100px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        #result {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>NexStock Payment Test</h2>
+
+    <label>Order ID</label>
+    <input type="number" id="orderId" value="2">
+
+    <label>Customer JWT Token</label>
+    <textarea id="token" placeholder="Paste your JWT token here"></textarea>
+
+    <button onclick="startPayment()">Pay Now</button>
+
+    <p id="result"></p>
+</div>
+
+<script>
+    const API = "http://localhost:8080/api";
+
+    async function startPayment() {
+        const orderId = Number(document.getElementById("orderId").value);
+        const token = document.getElementById("token").value.trim();
+        const result = document.getElementById("result");
+
+        if (!orderId || !token) {
+            result.innerText = "Please enter Order ID and JWT token.";
+            return;
+        }
+
+        try {
+            result.innerText = "Creating Razorpay order...";
+
+            const response = await fetch(`${API}/payments/create-order`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify({ orderId })
+            });
+
+            const payment = await response.json();
+
+            if (!response.ok) {
+                throw new Error(payment.message || "Could not create payment order");
+            }
+
+            const options = {
+                key: payment.razorpayKeyId,
+                amount: payment.amount,
+                currency: payment.currency,
+                name: "NexStock",
+                description: "Inventory Store Purchase",
+                order_id: payment.razorpayOrderId,
+
+                handler: async function (razorpayResponse) {
+                    result.innerText = "Verifying payment...";
+
+                    try {
+                        const verifyResponse = await fetch(`${API}/payments/verify`, {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "Authorization": `Bearer ${token}`
+                            },
+                            body: JSON.stringify({
+                                orderId: orderId,
+                                razorpayOrderId: razorpayResponse.razorpay_order_id,
+                                razorpayPaymentId: razorpayResponse.razorpay_payment_id,
+                                razorpaySignature: razorpayResponse.razorpay_signature
+                            })
+                        });
+
+                        const message = await verifyResponse.text();
+
+                        if (!verifyResponse.ok) {
+                            throw new Error(message);
+                        }
+
+                        result.innerText = "Payment verification response:\n" + message;
+
+                    } catch (error) {
+                        result.innerText = "Verification failed: " + error.message;
+                    }
+                },
+
+                modal: {
+                    ondismiss: function () {
+                        result.innerText = "Payment window closed.";
+                    }
+                },
+
+                theme: {
+                    color: "#2563eb"
+                }
+            };
+
+            const checkout = new Razorpay(options);
+
+            checkout.on("payment.failed", function (response) {
+                result.innerText =
+                    "Payment failed: " +
+                    (response.error.description || "Unknown error");
+            });
+
+            checkout.open();
+
+        } catch (error) {
+            result.innerText = "Error: " + error.message;
+        }
+    }
+</script>
+
+</body>
+</html>

@@ -1,4 +1,5 @@
 import Register from "./pages/Register.jsx";
+import CustomerDashboard from "./pages/customer/CustomerDashboard.jsx";
 import { Routes, Route, Navigate, Outlet } from "react-router-dom";
 import "./App.css";
 import AIAssistant from "./components/AIAssistant.jsx";
@@ -22,10 +23,21 @@ import Notifications from "./pages/Notifications.jsx";
 import Analytics from "./pages/Analytics.jsx";
 
 // Protect routes from unauthenticated users
-function ProtectedRoute() {
+function ProtectedRoute({ allowedRoles }) {
   const token = localStorage.getItem("token");
+  const user = JSON.parse(localStorage.getItem("user") || "null");
 
-  return token ? <Outlet /> : <Navigate to="/login" replace />;
+  if (!token || !user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (!allowedRoles.includes(user.role)) {
+    return user.role === "CUSTOMER"
+      ? <Navigate to="/customer" replace />
+      : <Navigate to="/" replace />;
+  }
+
+  return <Outlet />;
 }
 
 // Main application layout
@@ -59,23 +71,31 @@ export default function App() {
        <Route path="/register" element={<Register />} />
 
       {/* Protected routes */}
-      <Route element={<ProtectedRoute />}>
-        <Route element={<MainLayout />}>
-           
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/analytics" element={<Analytics />} />
-          <Route path="/products" element={<Products />} />
-          <Route path="/inventory" element={<Inventory />} />
-          <Route path="/suppliers" element={<Suppliers />} />
-          <Route path="/purchases" element={<Purchases />} />
-          <Route path="/sales" element={<Sales />} />
-          <Route path="/notifications" element={<Notifications />} />
-          <Route path="/categories" element={<Categories />} />
-          <Route path="/purchase-order-items" element={<PurchaseOrderItems />} />
-          <Route path="/sale-items" element={<SaleItems />} />
-         
-        </Route>
-      </Route>
+      {/* Admin and Inventory Manager routes */}
+<Route element={
+  <ProtectedRoute allowedRoles={["ADMIN", "INVENTORY_MANAGER"]} />
+}>
+  <Route element={<MainLayout />}>
+    <Route path="/" element={<Dashboard />} />
+    <Route path="/analytics" element={<Analytics />} />
+    <Route path="/products" element={<Products />} />
+    <Route path="/inventory" element={<Inventory />} />
+    <Route path="/suppliers" element={<Suppliers />} />
+    <Route path="/purchases" element={<Purchases />} />
+    <Route path="/sales" element={<Sales />} />
+    <Route path="/notifications" element={<Notifications />} />
+    <Route path="/categories" element={<Categories />} />
+    <Route path="/purchase-order-items" element={<PurchaseOrderItems />} />
+    <Route path="/sale-items" element={<SaleItems />} />
+  </Route>
+</Route>
+
+{/* Customer routes */}
+<Route element={
+  <ProtectedRoute allowedRoles={["CUSTOMER"]} />
+}>
+  <Route path="/customer" element={<CustomerDashboard />} />
+</Route>
 
       {/* Unknown routes */}
       <Route path="*" element={<Navigate to="/" replace />} />
