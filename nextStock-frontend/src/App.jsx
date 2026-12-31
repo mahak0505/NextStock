@@ -1,5 +1,14 @@
 import Register from "./pages/Register.jsx";
 import CustomerDashboard from "./pages/customer/CustomerDashboard.jsx";
+import ProductDetails from "./pages/customer/ProductDetails.jsx";
+import Cart from "./pages/customer/Cart.jsx";
+import Checkout from "./pages/checkout/Checkout.jsx";
+import Orders from "./pages/customer/Orders.jsx";
+import OrderDetails from "./pages/customer/OrderDetails.jsx";
+import Profile from "./pages/customer/Profile.jsx";
+import CustomerLayout from "./components/customer/CustomerLayout.jsx";
+import ProtectedRoute from "./routes/ProtectedRoute.jsx";
+import { getDefaultRouteForRole, getStoredUser } from "./utils/auth.js";
 import { Routes, Route, Navigate, Outlet } from "react-router-dom";
 import "./App.css";
 import AIAssistant from "./components/AIAssistant.jsx";
@@ -22,22 +31,15 @@ import Sales from "./pages/Sales.jsx";
 import Notifications from "./pages/Notifications.jsx";
 import Analytics from "./pages/Analytics.jsx";
 
-// Protect routes from unauthenticated users
-function ProtectedRoute({ allowedRoles }) {
+function RoleFallbackRedirect() {
   const token = localStorage.getItem("token");
-  const user = JSON.parse(localStorage.getItem("user") || "null");
+  const user = getStoredUser();
 
   if (!token || !user) {
     return <Navigate to="/login" replace />;
   }
 
-  if (!allowedRoles.includes(user.role)) {
-    return user.role === "CUSTOMER"
-      ? <Navigate to="/customer" replace />
-      : <Navigate to="/" replace />;
-  }
-
-  return <Outlet />;
+  return <Navigate to={getDefaultRouteForRole(user.role)} replace />;
 }
 
 // Main application layout
@@ -94,11 +96,19 @@ export default function App() {
 <Route element={
   <ProtectedRoute allowedRoles={["CUSTOMER"]} />
 }>
-  <Route path="/customer" element={<CustomerDashboard />} />
+  <Route path="/customer" element={<CustomerLayout />}>
+    <Route index element={<CustomerDashboard />} />
+    <Route path="products/:productId" element={<ProductDetails />} />
+    <Route path="cart" element={<Cart />} />
+    <Route path="checkout" element={<Checkout />} />
+    <Route path="orders" element={<Orders />} />
+    <Route path="orders/:orderId" element={<OrderDetails />} />
+    <Route path="profile" element={<Profile />} />
+  </Route>
 </Route>
 
       {/* Unknown routes */}
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<RoleFallbackRedirect />} />
     </Routes>
   );
 }
