@@ -1,135 +1,285 @@
-# NexStock – Smart Inventory Management & Demand Forecasting
+# 📦 NexStock – Smart Inventory Management & Demand Forecasting
 
-NexStock is a full-stack inventory management and demand forecasting application designed to help businesses manage products, monitor stock levels, track sales, handle procurement, and make data-driven inventory decisions.
+**NexStock** is a full-stack inventory management and demand forecasting application designed to help businesses manage products, monitor stock levels, track sales, manage suppliers, and make data-driven inventory decisions.
 
-It also provides a customer-facing storefront with shopping cart functionality and online payment integration.
+It also provides a customer-facing storefront with shopping cart functionality, order management, and online payment integration.
 
-## Features
+---
 
-### Inventory & Operations
+## ✨ Features
+
+### 1. Inventory & Business Management
 - Product and category management
-- Inventory and stock transaction tracking
+- Inventory and stock quantity tracking
+- Stock transaction history
 - Supplier management
 - Sales and sale-item management
 - Purchase order management
-- Low-stock alerts and restock recommendations
-- Dashboard and sales analytics
+- Low-stock alerts
+- Restock recommendations
 
-### Demand Forecasting
+### 2. Demand Forecasting
 - Moving Average forecasting
 - Weighted Moving Average forecasting
 - Historical sales-based demand estimation
-- Inventory planning and reorder recommendations
+- Future inventory requirement planning
+- Reorder recommendations
 
-### Customer Storefront
+### 3. Dashboard & Analytics
+- Business overview dashboard
+- Sales and revenue analytics
+- Inventory insights
+- Forecasting and stock planning information
+
+### 4. Customer Storefront
 - Customer registration and login
 - Browse and search products
 - Product details and availability
-- Shopping cart with quantity management
-- Checkout and shipping details
+- Shopping cart management
+- Add, update, and remove cart items
+- Checkout and shipping information
 - Order history and order details
 - Customer profile management
 
-### Payment Integration
+### 5. Payment Integration
 - Razorpay payment gateway integration
 - Payment order creation
 - Server-side payment signature verification
 - Payment and order status management
-- Test-mode payment support
+- Razorpay test-mode payment support
 
-### Security & Access Control
-Role-based access control (RBAC) with four roles:
+### 6. Authentication & Role-Based Access Control
 
-| Role | Access |
+NexStock uses JWT authentication and Spring Security to control access based on user roles.
+
+| Role | Responsibilities |
 |---|---|
 | ADMIN | Full administrative access |
 | INVENTORY_MANAGER | Inventory and business operations |
 | SUPPLIER | Supplier-specific access |
 | CUSTOMER | Storefront, cart, orders and profile |
 
-JWT-based authentication and Spring Security protect the backend APIs.
+### 7. AI Inventory Assistant
+- AI-powered inventory assistance
+- Inventory and business-related queries
+- Integration with an LLM through the Groq API
 
-### AI Inventory Assistant
-- AI-powered inventory-related assistance
-- Support for inventory and business queries
+---
 
-## Technology Stack
+## 🛠️ Technology Stack
 
-**Backend**
-- Java
-- Spring Boot
-- Spring Data JPA / Hibernate
-- Spring Security
-- JWT Authentication
-- REST APIs
-- Maven
+| Component | Technologies |
+|---|---|
+| Backend | Java, Spring Boot |
+| Backend Security | Spring Security, JWT |
+| Persistence | Spring Data JPA, Hibernate |
+| API | REST APIs |
+| Frontend | React.js, JavaScript |
+| Frontend Build Tool | Vite |
+| HTTP Client | Axios |
+| Data Visualization | Recharts |
+| Database | MySQL |
+| Payment Gateway | Razorpay |
+| AI Integration | Spring AI, Groq API |
+| Build Tool | Maven |
+| Version Control | Git, GitHub |
 
-**Frontend**
-- React.js
-- JavaScript
-- HTML5
-- CSS3
-- Vite
-- Axios
-- Recharts
+---
 
-**Database**
-- MySQL
+## 🏗️ System Architecture
 
-**Payment Gateway**
-- Razorpay
+NexStock follows a **Modular Monolithic Architecture**. The application has a single Spring Boot backend organized into separate functional modules. The React frontend communicates with the backend through REST APIs.
 
-**Forecasting**
-- Moving Average
-- Weighted Moving Average
+### High-Level Architecture
 
-## Architecture
+```mermaid
+flowchart TB
+    U[Users: Admin, Inventory Manager, Supplier, Customer]
 
-NexStock follows a modular monolithic architecture. The frontend communicates with the Spring Boot backend through REST APIs, while the backend manages business logic, authentication, and database operations.
+    U --> FE[React Frontend]
+    FE --> API[Spring Boot REST API]
+    API --> SEC[Spring Security - JWT and RBAC]
+
+    SEC --> INV[Inventory Management]
+    SEC --> PROD[Product and Category Management]
+    SEC --> SALES[Sales Management]
+    SEC --> PO[Purchase Order Management]
+    SEC --> FORECAST[Demand Forecasting]
+    SEC --> ANALYTICS[Dashboard and Analytics]
+    SEC --> STORE[Customer Store and Cart]
+    SEC --> ORDER[Order and Payment Management]
+    SEC --> AI[AI Inventory Assistant]
+
+    INV --> DB[(MySQL Database)]
+    PROD --> DB
+    SALES --> DB
+    PO --> DB
+    FORECAST --> DB
+    ANALYTICS --> DB
+    STORE --> DB
+    ORDER --> DB
+    AI --> DB
+
+    ORDER --> RZ[Razorpay Gateway]
+    AI --> GROQ[Groq API]
+```
+
+### Backend Layered Architecture
+
+The backend follows a layered structure to separate API handling, business logic, and database operations.
 
 ```mermaid
 flowchart TD
-    A[React Frontend] --> B[Spring Boot REST API]
-    B --> C[Authentication & RBAC]
-    B --> D[Inventory Management]
-    B --> E[Sales & Procurement]
-    B --> F[Demand Forecasting]
-    B --> G[Customer Store & Orders]
-    B --> H[Payment Integration]
-    C --> I[(MySQL Database)]
-    D --> I
-    E --> I
-    F --> I
-    G --> I
-    H --> J[Razorpay]
+    A[HTTP Request] --> B[Controller Layer]
+    B --> C[Service Layer]
+    C --> D[Repository Layer]
+    D --> E[(MySQL Database)]
+
+    C --> F[Business Logic and Validation]
+    F --> D
 ```
 
-## Project Structure
+- **Controller Layer:** Handles incoming HTTP requests and returns API responses.
+- **Service Layer:** Implements business logic, validations, and transaction handling.
+- **Repository Layer:** Performs database operations using Spring Data JPA.
+- **Entity Layer:** Represents database tables and relationships.
+- **Security Layer:** Handles JWT authentication and role-based authorization.
+
+### Main Functional Modules
+
+| Module | Responsibility |
+|---|---|
+| Authentication & RBAC | Login, JWT authentication and access control |
+| Products & Categories | Product catalogue management |
+| Inventory | Stock tracking and stock transactions |
+| Suppliers | Supplier information management |
+| Sales | Sales records and sale items |
+| Procurement | Purchase order management |
+| Forecasting | Demand estimation and restock recommendations |
+| Analytics | Business metrics and reporting |
+| Customer Store | Product browsing and shopping cart |
+| Orders & Payments | Checkout, order management and Razorpay integration |
+| AI Assistant | Inventory-related assistance |
+
+---
+
+## 🗄️ Database Design
+
+NexStock uses MySQL as its relational database, with Spring Data JPA and Hibernate for persistence.
+
+### Simplified Core Database Relationships
+
+The following diagram illustrates the main customer shopping and order relationships.
+
+```mermaid
+erDiagram
+    USER ||--o| CUSTOMER : "has customer profile"
+    CUSTOMER ||--o| CART : owns
+    CART ||--o{ CART_ITEM : contains
+    PRODUCT ||--o{ CART_ITEM : referenced_by
+    CUSTOMER ||--o{ ORDERS : places
+    ORDERS ||--o{ ORDER_ITEM : contains
+    PRODUCT ||--o{ ORDER_ITEM : referenced_by
+    ORDERS ||--o{ PAYMENT : has
+
+    USER {
+        int user_id PK
+        string name
+        string email
+        string password
+        string role
+    }
+
+    CUSTOMER {
+        int customer_id PK
+        int user_id FK
+    }
+
+    CART {
+        int cart_id PK
+        int customer_id FK
+    }
+
+    CART_ITEM {
+        int cart_item_id PK
+        int cart_id FK
+        int product_id FK
+        int quantity
+    }
+
+    PRODUCT {
+        int product_id PK
+        string product_name
+        string sku
+        decimal cost_price
+        decimal selling_price
+    }
+
+    ORDERS {
+        int order_id PK
+        int customer_id FK
+        string order_number
+        string status
+        string payment_status
+        decimal total_amount
+    }
+
+    ORDER_ITEM {
+        int order_item_id PK
+        int order_id FK
+        int product_id FK
+        int quantity
+    }
+
+    PAYMENT {
+        int payment_id PK
+        int order_id FK
+        string razorpay_order_id
+        string razorpay_payment_id
+        string status
+    }
+```
+
+*Note: This is a simplified diagram of the customer and payment domain, not the complete database schema.*
+
+---
+
+## 📁 Project Structure
 
 ```text
 NexStock/
+│
 ├── nextStock-backend/
 │   └── Inventory/
 │       ├── src/
+│       │   └── main/
+│       │       ├── java/
+│       │       └── resources/
 │       └── pom.xml
 │
 ├── nextStock-frontend/
+│   ├── public/
 │   ├── src/
 │   │   ├── components/
 │   │   ├── context/
 │   │   ├── pages/
 │   │   ├── services/
-│   │   └── styles/
+│   │   ├── styles/
+│   │   └── utils/
 │   └── package.json
 │
 └── README.md
 ```
 
-## Getting Started
+---
+
+## 🚀 Getting Started
 
 ### Prerequisites
 
-- Java JDK 26
+Make sure the following are installed:
+
+- Java JDK compatible with the backend configuration
 - Node.js and npm
 - MySQL Server
 - Git
@@ -142,66 +292,95 @@ git clone https://github.com/mahak0505/NextStock.git
 cd NextStock
 ```
 
-### 2. Configure the Database
+### 2. Configure MySQL
 
-Create a MySQL database named:
+Create the database:
 
 ```sql
 CREATE DATABASE inventory_management;
 ```
 
-Configure the database URL, username, and password in the backend's `application.properties` or environment configuration.
+Configure the database connection in the backend's `application.properties` file.
 
-### 3. Start the Backend
+Example:
 
-```bash
-cd nextStock-backend/Inventory
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/inventory_management
+spring.datasource.username=YOUR_DB_USERNAME
+spring.datasource.password=YOUR_DB_PASSWORD
 ```
 
-Configure the Razorpay test credentials as environment variables:
+Use your actual local database credentials. Do not commit passwords to GitHub.
+
+### 3. Configure Environment Variables
+
+For Razorpay test payments, configure:
 
 ```powershell
 $env:RAZORPAY_KEY_ID="your_test_key_id"
 $env:RAZORPAY_KEY_SECRET="your_test_key_secret"
 ```
 
-Start Spring Boot:
+Keep all secret credentials outside the source code and repository.
 
-```bash
+### 4. Run the Backend
+
+Open a terminal:
+
+```powershell
+cd nextStock-backend/Inventory
 .\mvnw.cmd spring-boot:run
 ```
 
-Backend runs at:
+Backend URL:
 
 `http://localhost:8080`
 
-### 4. Start the Frontend
+### 5. Run the Frontend
 
-Open another terminal:
+Open another terminal from the project root:
 
-```bash
+```powershell
 cd nextStock-frontend
 npm install
 npm run dev
 ```
 
-Frontend runs at:
+Frontend URL:
 
 `http://localhost:5173`
 
-## Payment Testing
+---
 
-Razorpay is integrated in test mode. Use Razorpay test credentials and test payment methods for checkout demonstrations.
+## 💳 Payment Testing
 
-Never commit real payment credentials or secret keys to the repository.
+NexStock integrates Razorpay for online checkout.
 
-## Project Status
+- Use Razorpay test credentials during development.
+- Use the Razorpay test checkout methods to simulate payments.
+- The backend verifies the payment signature before confirming an order.
+- Never use or publish real payment credentials in the repository.
 
-Core inventory management, demand forecasting, role-based access control, customer storefront, cart, checkout, and Razorpay test payment integration have been implemented.
+---
 
-Further improvements, UI enhancements, and production-hardening work are ongoing.
+## 📌 Project Status
 
-## Author
+Core application functionality has been implemented, including:
+
+- Inventory and business management
+- Demand forecasting and restock recommendations
+- Dashboard and analytics
+- JWT authentication and role-based access control
+- Customer storefront and shopping cart
+- Checkout and order management
+- Razorpay test payment integration
+- AI inventory assistant
+
+Further UI enhancements, documentation, and production-readiness improvements are ongoing.
+
+---
+
+## 👩‍💻 Author
 
 **Mahak Bansal**
 
@@ -209,4 +388,8 @@ B.Tech – Computer Engineering
 
 IET DAVV, Indore
 
-GitHub: https://github.com/mahak0505
+[GitHub Profile](https://github.com/mahak0505)
+
+---
+
+⭐ If you find this project interesting, feel free to explore the repository!
