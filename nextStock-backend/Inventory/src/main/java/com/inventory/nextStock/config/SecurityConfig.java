@@ -70,15 +70,27 @@ public class SecurityConfig {
                         .accessDeniedHandler(restAccessDeniedHandler)
                 )
 
+
                 .authorizeHttpRequests(auth -> auth
+                        // Allow CORS preflight requests
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+                        // Authentication endpoints
                         .requestMatchers("/api/auth/**").permitAll()
+
+                        // Current user profile
                         .requestMatchers(HttpMethod.GET, "/api/users/me")
-                                .hasAnyRole("ADMIN", "INVENTORY_MANAGER", "SUPPLIER", "CUSTOMER")
+                        .hasAnyRole("ADMIN", "INVENTORY_MANAGER", "SUPPLIER", "CUSTOMER")
+
+                        // Operators list
                         .requestMatchers(HttpMethod.GET, "/api/users/operators")
-                                .hasAnyRole("ADMIN", "INVENTORY_MANAGER")
+                        .hasAnyRole("ADMIN", "INVENTORY_MANAGER")
+
+                        // User management - ADMIN only
                         .requestMatchers("/api/users/**")
-                                .hasRole("ADMIN")
+                        .hasRole("ADMIN")
+
+                        // Internal inventory management endpoints
                         .requestMatchers(
                                 "/api/categories/**",
                                 "/api/products/**",
@@ -95,15 +107,21 @@ public class SecurityConfig {
                                 "/api/restock/**",
                                 "/api/ai/**"
                         ).hasAnyRole("ADMIN", "INVENTORY_MANAGER")
-                        .requestMatchers(
-                                "/api/store/**",
-                                "/api/cart/**",
-                                "/api/customers/**",
-                                "/api/orders/**",
-                                "/api/payments/**"
-                        ).denyAll()
+
+                        // Customer store - CUSTOMER and staff can browse
+                        .requestMatchers("/api/store/**")
+                        .hasAnyRole("CUSTOMER", "ADMIN", "INVENTORY_MANAGER")
+
+                        // Future customer features - blocked until implemented
+                        .requestMatchers("/api/cart/**").hasRole("CUSTOMER")
+                        .requestMatchers("/api/customers/**").hasRole("CUSTOMER")
+                        .requestMatchers("/api/orders/**").hasRole("CUSTOMER")
+                        .requestMatchers("/api/payments/**").hasRole("CUSTOMER")
+
+                        // Block all unmatched endpoints
                         .anyRequest().denyAll()
                 )
+
 
                 .httpBasic(httpBasic -> httpBasic.disable())
                 .formLogin(form -> form.disable())
