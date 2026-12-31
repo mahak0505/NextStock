@@ -1,14 +1,16 @@
-# 📦 NexStock – Smart Inventory Management & Demand Forecasting
+# 📦 NexStock – Retail Management & E-Commerce Platform
 
-**NexStock** is a full-stack inventory management and demand forecasting application designed to help businesses manage products, monitor stock levels, track sales, manage suppliers, and make data-driven inventory decisions.
+## Overview
 
-It also provides a customer-facing storefront with shopping cart functionality, order management, and online payment integration.
+NexStock is a full-stack **Retail Management and E-Commerce Platform** designed to streamline retail operations and provide a seamless online shopping experience.
+
+The platform combines inventory management, sales and purchase operations, demand forecasting, business analytics, and an AI-powered inventory assistant with a customer-facing storefront. Retailers can manage their products, stock, and business operations, while customers can browse products, manage shopping carts, place orders, and make secure payments through Razorpay.ity, order management, and online payment integration.
 
 ---
 
 ## ✨ Features
 
-### 1. Inventory & Business Management
+### 1. Retail & Inventory Management
 - Product and category management
 - Inventory and stock quantity tracking
 - Stock transaction history
@@ -25,21 +27,21 @@ It also provides a customer-facing storefront with shopping cart functionality, 
 - Future inventory requirement planning
 - Reorder recommendations
 
-### 3. Dashboard & Analytics
+### 3. Dashboard & Business Analytics
 - Business overview dashboard
 - Sales and revenue analytics
 - Inventory insights
 - Forecasting and stock planning information
 
-### 4. Customer Storefront
+### 4. Customer E-Commerce Storefront
 - Customer registration and login
 - Browse and search products
 - Product details and availability
 - Shopping cart management
 - Add, update, and remove cart items
 - Checkout and shipping information
-- Order history and order details
-- Customer profile management
+- Order placement and order history
+- Order details and customer profile management
 
 ### 5. Payment Integration
 - Razorpay payment gateway integration
@@ -49,7 +51,17 @@ It also provides a customer-facing storefront with shopping cart functionality, 
 - Razorpay test-mode payment support
 
 ### 6. Authentication & Role-Based Access Control
+- JWT-based authentication
+- Role-based authorization
+- Support for ADMIN, INVENTORY_MANAGER, SUPPLIER, and CUSTOMER roles
+- Protected REST APIs
+- Role-specific access to retail management and customer functionalities
 
+### 7. AI-Powered Inventory Assistant
+- AI-powered conversational inventory assistant
+- Natural language queries for inventory and business information
+- Tool-based access to relevant inventory and sales data
+- AI-assisted business information and report summarization
 NexStock uses JWT authentication and Spring Security to control access based on user roles.
 
 | Role | Responsibilities |
@@ -88,7 +100,9 @@ NexStock uses JWT authentication and Spring Security to control access based on 
 
 ## 🏗️ System Architecture
 
-NexStock follows a **Modular Monolithic Architecture**. The application has a single Spring Boot backend organized into separate functional modules. The React frontend communicates with the backend through REST APIs.
+NexStock follows a modular monolithic architecture,
+integrating retail management and customer e-commerce
+functionalities within a single Spring Boot backend.
 
 ### High-Level Architecture
 
@@ -362,19 +376,18 @@ NexStock integrates Razorpay for online checkout.
 - Never use or publish real payment credentials in the repository.
 
 ---
-
 ## 📌 Project Status
 
-Core application functionality has been implemented, including:
+Core retail management and e-commerce functionality has been implemented, including:
 
-- Inventory and business management
+- Retail and inventory management
 - Demand forecasting and restock recommendations
-- Dashboard and analytics
+- Dashboard and business analytics
 - JWT authentication and role-based access control
 - Customer storefront and shopping cart
 - Checkout and order management
-- Razorpay test payment integration
-- AI inventory assistant
+- Razorpay payment gateway integration (test mode)
+- AI-powered inventory assistant
 
 Further UI enhancements, documentation, and production-readiness improvements are ongoing.
 
